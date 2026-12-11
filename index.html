@@ -3,48 +3,67 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>FRC CAN Chain Debugging Simulator</title>
+<title>CAN Chain Simulator: Teal</title>
 <meta name="claude:search" content="An FRC drive base CAN bus troubleshooting simulator with MK4n swerve modules and Kraken X60 motors. Drag a terminating resistor, multimeter, probes and spare wire to fix missing termination and hidden wire cuts, with a flush cutter and magnifying glass, across three scenarios.">
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--sky:#87ceeb;--box:#bfc3c8;--ink:#0a0a0a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-*{box-sizing:border-box}
-body{margin:0;background:var(--sky);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;min-height:100vh}
-h1{font-size:2rem;font-weight:800;margin:0 0 8px}h2{margin:0;font-size:1.35rem}
-button{font:600 1rem Barlow,system-ui,sans-serif;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:6px;padding:8px 14px;cursor:pointer}
-button:focus-visible,[data-drop]:focus-visible{outline:3px solid #0b3d91}
-[hidden]{display:none!important}
-#home{max-width:640px;margin:0 auto;padding:48px 20px}
-#home button{display:block;width:100%;text-align:left;margin-top:16px;padding:20px}
-#home span{display:block;font-weight:400}
-#sim{display:grid;grid-template-columns:minmax(0,1fr) 230px;min-height:100vh}
-main{padding:14px;max-width:860px;width:100%;margin:0 auto}
-.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.top h2{flex:1}
+:root{color-scheme:dark;--ink:#e8eef5;--panel:#121923;--line:#2a3646;--accent:#14c8b4;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;background:radial-gradient(900px 500px at 70% -5%,#17345066,transparent),linear-gradient(#ffffff08 1px,transparent 1px) 0 0/32px 32px,linear-gradient(90deg,#ffffff08 1px,transparent 1px) 0 0/32px 32px,#080b10;background-attachment:fixed}
+h1,h2,#title,button{font-family:'Barlow Condensed',Barlow,sans-serif}
+button{font-size:1.1rem;font-weight:700;color:var(--ink);background:linear-gradient(#1d2735,#141b26);border:1px solid #3a4a5f;border-radius:10px;padding:9px 16px;cursor:pointer;transition:transform .2s,border-color .2s,box-shadow .2s,opacity .7s,translate .7s}
+button:hover{transform:translateY(-3px);border-color:var(--accent);box-shadow:0 10px 24px #14c8b426}
+button:focus-visible,[data-drop]:focus-visible{outline:3px solid #5cc8ff}
+#home{max-width:960px;margin:0 auto;padding:0 20px 18vh;display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+#home>h1,#home>p,#home>h2,#map{grid-column:1/-1;margin:0}
+#home>*{transition:opacity .7s,translate .7s,transform .2s}
+#home>.out{opacity:0}#home>.low{translate:0 36px}
+#home h1{font-size:clamp(2.8rem,9vw,6rem);line-height:.92;text-transform:uppercase;padding-top:14vh}
+#home h1::after{content:"";display:block;width:90px;height:6px;background:var(--accent);margin-top:20px}
+#home p{color:#9fb0c3;font-size:1.15rem;max-width:60ch}
+#home h2{font-size:2.4rem;text-transform:uppercase;margin-top:22vh}
+#home button{text-align:left;padding:22px;font-size:1.8rem;border-top:3px solid var(--accent)}
+#home span{display:block;font:400 1rem/1.45 Barlow,sans-serif;color:#9fb0c3;margin-top:6px}
+#map,#bot{background:#0f1520;border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 50px #000a;padding:8px}
+#sim{display:grid;grid-template-columns:minmax(0,1fr) 240px;min-height:100vh;animation:in .6s both}
+@keyframes in{from{opacity:0;translate:0 16px}}
+main{padding:16px;max-width:880px;width:100%;margin:0 auto}
+.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--panel);padding:10px 14px;border:1px solid var(--line);border-radius:12px}
+.top h2{flex:1;margin:0;font-size:1.7rem;text-transform:uppercase;border-left:5px solid var(--accent);padding-left:10px}
+#msg{background:var(--panel);border-left:5px solid var(--accent);border-radius:8px;padding:12px 14px;margin:12px 0}
 svg{width:100%;height:auto;display:block;touch-action:manipulation;user-select:none}
-#msg{background:#fff;border:2px solid var(--ink);border-radius:6px;padding:10px 12px;margin:10px 0}
-aside{background:var(--box);border-left:3px solid #555;padding:14px}
-.tool{display:block;width:100%;margin-top:12px;touch-action:none;cursor:grab}
-.tool svg{height:44px;pointer-events:none}
-.held{background:#ffe66d}
-#ghost{position:fixed;pointer-events:none;transform:translate(-50%,-50%);background:#ffe66d;border:2px solid #000;border-radius:6px;padding:6px 10px;font-weight:600;z-index:20}
-#zoom{background:#fff;border:3px solid var(--ink);border-radius:10px;padding:10px;margin-top:10px}
-#meter{border:3px solid var(--ink);border-radius:10px;background:#f4c20d;padding:12px;margin-top:10px}
-#lcd{font:800 2.4rem Barlow,sans-serif;background:#b9d3a8;border:2px solid #000;border-radius:4px;text-align:right;padding:2px 14px}
-#legend div{padding:2px 8px}#legend .on{background:#000;color:#fff}
-.probes{display:flex;gap:10px;margin:8px 0}
-.probe{touch-action:none}#red{background:#c1121f;color:#fff}#black{background:#111;color:#fff}
-.m text{font:600 15px Barlow,sans-serif}
-.led{fill:#555}
-.green .led{fill:#19e24a}
-.orange .led{animation:o 1s steps(1) infinite}
-.red .led{animation:r 1s steps(1) infinite}
+#bot text,#map text,#close text{fill:var(--ink)}
+#close circle{stroke:#e8eef5}#lens circle{stroke:#9fb0c3}
+aside{background:var(--panel);border-left:1px solid var(--line);padding:16px}
+aside h2{margin:0;text-transform:uppercase;border-bottom:3px solid var(--accent)}
+.tool{display:block;width:100%;margin-top:14px;touch-action:none;cursor:grab}
+.tool svg{height:42px;pointer-events:none;background:#c5ced8;border-radius:6px;margin-bottom:4px}
+.tool.held,.probe.held{background:var(--accent);color:#04201d}
+#ghost{position:fixed;pointer-events:none;transform:translate(-50%,-50%) rotate(-3deg);background:var(--accent);color:#04201d;border-radius:8px;padding:6px 12px;font-weight:600;z-index:20;box-shadow:0 10px 20px #000a}
+#zoom,#meter{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:12px}
+#meter{border:3px solid var(--accent)}
+#lcd{font:700 3rem ui-monospace,Menlo,monospace;color:#07131f;background:linear-gradient(#c4dcb4,#a9c799);border-radius:8px;text-align:right;padding:2px 16px;margin-top:8px}
+#legend div{padding:3px 10px;border-radius:5px}#legend .on{background:var(--ink);color:#07131f}
+.probes{display:flex;gap:10px;margin:12px 0}.probe{touch-action:none}
+#red{background:#c1121f}#black{background:#000;border-color:#9fb0c3}
+.m text{font:700 15px 'Barlow Condensed',sans-serif}
+.m{filter:drop-shadow(0 4px 4px #000a)}
+.led{fill:#59636d;stroke:#000}
+.green .led{fill:#27ff62}.orange .led{animation:o 1s steps(1) infinite}.red .led{animation:r 1s steps(1) infinite}
 .orange .b,.red .b{animation-delay:-.5s}
-@keyframes o{0%{fill:#ff8c00}50%{fill:#444}}
-@keyframes r{0%{fill:#ff1010}50%{fill:#444}}
-@media(max-width:700px){#sim{display:block}aside{position:sticky;bottom:env(safe-area-inset-bottom,0px);border-left:0;border-top:3px solid #555;display:flex;flex-wrap:wrap;gap:6px;padding:8px}aside h2,.tool svg{display:none}.tool{width:31%;flex:1 0 31%;margin:0;font-size:.85rem;padding:8px 4px}}
+@keyframes o{0%{fill:#ff8c00}50%{fill:#333}}
+@keyframes r{0%{fill:#ff1010}50%{fill:#333}}
+@media(prefers-reduced-motion:reduce){#home>*,button{transition:none}#home>.out{opacity:1;translate:none}#sim{animation:none}}
+@media(max-width:700px){#sim{display:block}aside{position:sticky;bottom:env(safe-area-inset-bottom,0px);border-left:0;border-top:3px solid var(--accent);display:flex;flex-wrap:wrap;gap:6px;padding:8px;z-index:5}aside h2,.tool svg{display:none}.tool{flex:1 0 31%;width:31%;margin:0;font-size:.95rem;padding:7px 4px}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="al" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef1f4"/><stop offset=".5" stop-color="#8d969f"/><stop offset="1" stop-color="#c3c9cf"/></linearGradient>
+<radialGradient id="kr" cx=".35" cy=".3"><stop offset="0" stop-color="#5a6068"/><stop offset=".6" stop-color="#16181b"/><stop offset="1" stop-color="#000"/></radialGradient>
+<pattern id="holes" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="3.5" fill="#3c454e"/></pattern>
+<pattern id="tread" width="40" height="10" patternUnits="userSpaceOnUse"><rect width="40" height="10" fill="#1b1d20"/><path d="M0 7L20 2L40 7" stroke="#59606a" stroke-width="2.5" fill="none"/></pattern>
+</defs></svg>
 <section id="home">
 <h1>CAN chain debugging simulator</h1>
 <p>Your drive base has a CAN problem. Pick a scenario, find the fault and fix it.</p>
@@ -75,7 +94,7 @@ aside{background:var(--box);border-left:3px solid #555;padding:14px}
 <aside>
 <h2>Toolbox</h2>
 <button class="tool" data-tool="wire"><svg viewBox="0 0 120 40"><path d="M5 15Q35 0 60 18T115 14" stroke="#ffd400" stroke-width="5" fill="none"/><path d="M5 27Q35 12 60 30T115 26" stroke="#118a2e" stroke-width="5" fill="none"/></svg>Extra wire</button>
-<button class="tool" data-tool="meter"><svg viewBox="0 0 120 44"><rect x="42" y="2" width="36" height="40" rx="5" fill="#f4c20d" stroke="#000" stroke-width="2"/><rect x="48" y="7" width="24" height="11" fill="#b9d3a8"/><circle cx="60" cy="30" r="7"/></svg>Multimeter</button>
+<button class="tool" data-tool="meter"><svg viewBox="0 0 120 44"><rect x="42" y="2" width="36" height="40" rx="5" fill="#14c8b4" stroke="#000" stroke-width="2"/><rect x="48" y="7" width="24" height="11" fill="#b9d3a8"/><circle cx="60" cy="30" r="7"/></svg>Multimeter</button>
 <button class="tool" data-tool="res"><svg viewBox="0 0 120 40"><path d="M5 20H115" stroke="#000" stroke-width="3"/><rect x="32" y="9" width="56" height="22" rx="8" fill="#d9b382" stroke="#000"/><path d="M45 9v22" stroke="#7a3b10" stroke-width="6"/><path d="M57 9v22" stroke="#c1121f" stroke-width="6"/><path d="M69 9v22" stroke="#7a3b10" stroke-width="6"/></svg>120 Ω resistor</button>
 <button class="tool" data-tool="cut"><svg viewBox="0 0 120 44"><path d="M45 42L65 16M75 42L55 16" stroke="#c1121f" stroke-width="8"/><path d="M65 16L52 3M55 16L68 3" stroke="#222" stroke-width="6"/></svg>Flush cutter</button>
 <button class="tool" data-tool="mag"><svg viewBox="0 0 120 44"><circle cx="54" cy="18" r="14" fill="#dff3ff" stroke="#000" stroke-width="4"/><path d="M64 28L80 42" stroke="#000" stroke-width="7"/></svg>Magnifying glass</button>
@@ -96,7 +115,7 @@ function pair(x1,y1,x2,y2){
 }
 function resistor(x,y){return `<g transform="translate(${x} ${y})"><rect x="-24" y="-11" width="48" height="22" rx="8" fill="#d9b382" stroke="#000"/><path d="M-10-11v22M10-11v22" stroke="#7a3b10" stroke-width="5"/><path d="M0-11v22" stroke="#c1121f" stroke-width="5"/><text y="30" text-anchor="middle" font-weight="600">120 Ω</text></g>`}
 function draw(){
- let s=`<g fill="#9aa1a9" stroke="#444" stroke-width="3"><rect x="60" y="30" width="680" height="40"/><rect x="60" y="670" width="680" height="40"/><rect x="60" y="70" width="40" height="600"/><rect x="700" y="70" width="40" height="600"/></g><text x="400" y="56" text-anchor="middle" font-weight="800">Front of robot</text>`;
+ let s=`<g fill="#9aa1a9" stroke="#444" stroke-width="3"><rect x="60" y="30" width="680" height="40"/><rect x="60" y="670" width="680" height="40"/><rect x="60" y="70" width="40" height="600"/><rect x="700" y="70" width="40" height="600"/></g><text x="400" y="56" text-anchor="middle" font-weight="800" style="fill:#111">Front of robot</text>`;
  for(const [x,y,wx,wy] of [[85,65,112,92],[525,65,648,92],[85,475,112,555],[525,475,648,555]])
   s+=`<rect x="${x}" y="${y}" width="190" height="200" rx="14" fill="#b7bdc4" stroke="#444" stroke-width="3"/><rect x="${wx}" y="${wy}" width="40" height="90" rx="9" fill="#26282b"/>`;
  for(let i=0;i<9;i++){
@@ -114,9 +133,10 @@ function draw(){
   let state=solved()?"green":"";
   if(sc!=3&&first>=0&&i>1) state=i<=first?"orange":"red";
   s+=`<g class="m ${state}" data-drop="m${i}" tabindex="0" aria-label="${n}">`;
+  const label=(ty)=>`<text x="${x}" y="${ty}" text-anchor="middle" stroke="#0b0f15" stroke-width="5" stroke-linejoin="round" paint-order="stroke">${n}</text>`;
   if(i==0) s+=`<rect x="${x-62}" y="${y-38}" width="124" height="76" rx="8" fill="#c1121f" stroke="#000" stroke-width="3"/><text x="${x}" y="${y+5}" text-anchor="middle" style="fill:#fff">SystemCore</text>`;
   else if(i==1) s+=`<rect x="${x-42}" y="${y-30}" width="84" height="60" rx="8" fill="#222"/><text x="${x}" y="${y+5}" text-anchor="middle" fill="#fff">Pigeon 2</text>`;
-  else s+=`<circle cx="${x}" cy="${y}" r="38" fill="#0c0c0c" stroke="#555" stroke-width="4"/><circle cx="${x}" cy="${y}" r="11" fill="#888"/><circle class="led a" cx="${x-20}" cy="${y-16}" r="7"/><circle class="led b" cx="${x+20}" cy="${y-16}" r="7"/><text x="${x}" y="${y+28}" text-anchor="middle" fill="#fff" style="font-size:12px">X60</text><text x="${x}" y="${y+56}" text-anchor="middle" stroke="#fff" stroke-width="4" paint-order="stroke">${n}</text>`;
+  else s+=`<circle cx="${x}" cy="${y}" r="38" fill="#0c0c0c" stroke="#555" stroke-width="4"/><circle cx="${x}" cy="${y}" r="11" fill="#888"/><circle class="led a" cx="${x-20}" cy="${y-16}" r="7"/><circle class="led b" cx="${x+20}" cy="${y-16}" r="7"/><text x="${x}" y="${y+28}" text-anchor="middle" fill="#fff" style="font-size:12px">X60</text><text x="${x}" y="${y+56}" text-anchor="middle" stroke="#0b0f15" stroke-width="4" paint-order="stroke">${n}</text>`;
   s+="</g>";
  });
  $("#bot").innerHTML=s;
@@ -247,6 +267,8 @@ addEventListener("keydown",e=>{const t=e.target.closest("[data-drop]");if(t&&hel
 $("#reset").onclick=start;
 addEventListener("hashchange",route);
 route();
+const io=new IntersectionObserver(es=>es.forEach(e=>{const c=e.target.classList;c.toggle("out",!e.isIntersecting);c.toggle("low",!e.isIntersecting&&e.boundingClientRect.top>0)}),{rootMargin:"-7% 0px -7% 0px"});
+document.querySelectorAll("#home>*").forEach(el=>io.observe(el));
 </script>
 </body>
 </html>
