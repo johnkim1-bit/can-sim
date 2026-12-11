@@ -189,7 +189,10 @@ function use(tool,t){
   changed(cuts.has(i)?"You found a cut.":"This section looks fine.");
   $("#zoom").scrollIntoView({block:"nearest"});
  }else if(tool=="cut"){
-  if(cuts.has(i))return say("That wire is already cut.");
+  if(cuts.has(i)){
+   if(sc!=3)return say("That wire is already cut.");
+   hidden.delete(i);draw();if(!$("#meter").hidden)closeup();return;
+  }
   cuts.add(i);spliced.delete(i);changed("You cut the wire.");
  }else{
   if(!cuts.has(i))return say("That section of wire is fine.");
